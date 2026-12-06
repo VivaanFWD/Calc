@@ -1,0 +1,62 @@
+name: Validate calculator
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check PHP syntax
+        run: php -l Calculate.php
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
+
+      - name: Build Docker image
+        run: docker build --tag prism-calc .
+
+      - name: Test deployed endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --rm --name prism-calc-test --publish 127.0.0.1:8080:80 prism-calc
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8080/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8080/ | grep -q "Scientific calculator"
+
+          result=$(curl --fail --silent --show-error \
+            --header "Accept: application/json" \
+            --data "submit=1&num1=7&num2=5&operation=add" \
+            http://127.0.0.1:8080/Calculate.php)
+          printf '%s' "$result" | python -c 'import json,sys; data=json.load(sys.stdin); assert data["ok"] and data["result"] == "12"'
+
+          status=$(curl --silent --output /tmp/calc-error.json --write-out "%{http_code}" \
+            --header "Accept: application/json" \
+            --data "submit=1&num1=5&num2=0&operation=div" \
+            http://127.0.0.1:8080/Calculate.php)
+          test "$status" = "422"
+          python -c 'import json; data=json.load(open("/tmp/calc-error.json")); assert not data["ok"] and "Division by zero" in data["error"]'

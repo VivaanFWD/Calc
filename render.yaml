@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: vivaanfwd-calc
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "80"

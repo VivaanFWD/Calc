@@ -1,14 +1,10 @@
-# Use official PHP image
-FROM php:8.2-cli
+FROM php:8.2-apache
 
-# Set working directory inside the container
 WORKDIR /var/www/html
 
-# Copy your PHP files into the container
-COPY . .
+COPY index.html Calculate.php style.css app.js /var/www/html/
+COPY apache-security.conf /etc/apache2/conf-available/calc-security.conf
 
-# Expose the port that Render uses (default: 10000)
-EXPOSE 10000
+RUN a2enmod headers && a2enconf calc-security
 
-# Start the built-in PHP server
-CMD ["php", "-S", "0.0.0.0:10000"]
+EXPOSE 80
