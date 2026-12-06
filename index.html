@@ -1,35 +1,164 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta charset="UTF-8">
-        <title>ModernCalc BY @VivaanFWD</title>
-        <link rel="stylesheet" href="style.css">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b16">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+    <meta name="description" content="A privacy-first scientific calculator. Calculations stay on this site; history is kept only in this browser tab.">
+    <title>Prism — Private Scientific Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Prism calculator home">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span>PRISM<span class="brand-dot">.</span></span>
+        </a>
+        <div class="header-right">
+            <span class="privacy-pill"><span class="status-dot" aria-hidden="true"></span> PRIVATE BY DESIGN</span>
+            <a class="about-link" href="#about">About</a>
+        </div>
+    </header>
 
-    </head>
-    <body>
-        <header>
-            PHP Calculator             
-        </header>
-    
-        <main>
-            <form action="Calculate.php" method="POST">
-                <input type="text" name="num1" placeholder="Enter First Number." required>
-                <input type="text" name="num2" placeholder="Enter Second Number." required>
-                <select name="operation">
-                    <option value="add">Addition</option>
-                    <option value="sub">Subtraction</option>
-                    <option value="mul">Multiplication</option>
-                    <option value="div">Division</option>
-                </select>
-                
-                <button type="submit" name="submit">Calculate</button>
-                <br><br>
-                <button><a href="https://vivaanfwd.github.io/About/" style="text-decoration:none; color:#ff00ae">HOME</a></button>
-            </form>
+    <main class="page-shell">
+        <section class="intro" aria-labelledby="page-title">
+            <p class="eyebrow">PRECISION, WITHOUT THE NOISE</p>
+            <h1 id="page-title">Think in <span>numbers.</span></h1>
+            <p class="intro-copy">A focused scientific workspace. No accounts, trackers, or remote AI — just your calculations.</p>
+        </section>
 
-        </main>
-    
-        <footer>&copy; 2025 designed by <a href="https://vivaanfwd.github.io/About/">VivaanFWD</a>.&#9883;&#x269B;&#9883;</footer>
-    </body>
+        <div class="workspace">
+            <section class="panel calculator-panel" aria-labelledby="calculator-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">CALCULATION ENGINE <span class="engine-version">/ 01</span></p>
+                        <h2 id="calculator-title">Scientific calculator</h2>
+                    </div>
+                    <span class="secure-mark" title="Calculations are processed by this site's PHP endpoint">SAME-SITE</span>
+                </div>
+
+                <div class="display" aria-label="Calculation result">
+                    <span class="display-label">RESULT</span>
+                    <output id="result-value" class="result-value" aria-live="polite" aria-atomic="true">Ready</output>
+                    <p id="result-expression" class="result-expression">Enter values to begin</p>
+                </div>
+                <p id="app-status" class="app-status" role="status" aria-live="polite"></p>
+                <p id="app-error" class="app-error" role="alert" hidden></p>
+
+                <form id="calculator-form" action="Calculate.php" method="post">
+                    <input type="hidden" name="submit" value="1">
+                    <div class="input-grid">
+                        <label class="field">
+                            <span>VALUE A</span>
+                            <input id="num1" name="num1" type="text" inputmode="decimal" autocomplete="off" maxlength="128" placeholder="e.g. 42" required>
+                        </label>
+                        <label class="field" id="second-field">
+                            <span>VALUE B</span>
+                            <input id="num2" name="num2" type="text" inputmode="decimal" autocomplete="off" maxlength="128" placeholder="e.g. 7">
+                        </label>
+                    </div>
+
+                    <label class="field operation-field" for="operation">
+                        <span>OPERATION</span>
+                        <select id="operation" name="operation">
+                            <optgroup label="Arithmetic">
+                                <option value="add">Add  (A + B)</option>
+                                <option value="sub">Subtract  (A − B)</option>
+                                <option value="mul">Multiply  (A × B)</option>
+                                <option value="div">Divide  (A ÷ B)</option>
+                                <option value="mod">Modulo  (A mod B)</option>
+                                <option value="pow">Power  (A ^ B)</option>
+                            </optgroup>
+                            <optgroup label="Scientific · degrees">
+                                <option value="percent">Percent  (A%)</option>
+                                <option value="sqrt">Square root  (√A)</option>
+                                <option value="sin">Sine  (sin A°)</option>
+                                <option value="cos">Cosine  (cos A°)</option>
+                                <option value="tan">Tangent  (tan A°)</option>
+                                <option value="log10">Common log  (log₁₀ A)</option>
+                                <option value="ln">Natural log  (ln A)</option>
+                            </optgroup>
+                        </select>
+                    </label>
+
+                    <div class="keypad" aria-label="Number keypad">
+                        <button class="key key-utility" type="button" data-action="clear">AC</button>
+                        <button class="key key-utility" type="button" data-action="backspace" aria-label="Delete last digit">⌫</button>
+                        <button class="key key-utility" type="button" data-value="3.141592653589793" title="Insert pi">π</button>
+                        <button class="key key-utility" type="button" data-value="2.718281828459045" title="Insert Euler's number">e</button>
+                        <button class="key" type="button" data-value="7">7</button>
+                        <button class="key" type="button" data-value="8">8</button>
+                        <button class="key" type="button" data-value="9">9</button>
+                        <button class="key key-op" type="button" data-operation="div">÷</button>
+                        <button class="key" type="button" data-value="4">4</button>
+                        <button class="key" type="button" data-value="5">5</button>
+                        <button class="key" type="button" data-value="6">6</button>
+                        <button class="key key-op" type="button" data-operation="mul">×</button>
+                        <button class="key" type="button" data-value="1">1</button>
+                        <button class="key" type="button" data-value="2">2</button>
+                        <button class="key" type="button" data-value="3">3</button>
+                        <button class="key key-op" type="button" data-operation="sub">−</button>
+                        <button class="key key-utility" type="button" data-action="sign">±</button>
+                        <button class="key" type="button" data-value="0">0</button>
+                        <button class="key" type="button" data-value=".">.</button>
+                        <button class="key key-op" type="button" data-operation="add">+</button>
+                    </div>
+
+                    <button class="calculate-button" type="submit">
+                        <span>Calculate</span>
+                        <span aria-hidden="true">↗</span>
+                    </button>
+                    <p class="keyboard-hint">TIP: TAB BETWEEN FIELDS · ENTER TO CALCULATE</p>
+                </form>
+
+                <div class="memory-row" aria-label="Calculator memory">
+                    <span class="memory-label">MEMORY <span id="memory-indicator">EMPTY</span></span>
+                    <div class="memory-actions">
+                        <button type="button" data-memory="recall" title="Recall memory">MR</button>
+                        <button type="button" data-memory="add" title="Add result to memory">M+</button>
+                        <button type="button" data-memory="subtract" title="Subtract result from memory">M−</button>
+                        <button type="button" data-memory="clear" title="Clear memory">MC</button>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="side-column">
+                <section class="panel history-panel" aria-labelledby="history-title">
+                    <div class="panel-heading compact-heading">
+                        <div>
+                            <p class="eyebrow">THIS TAB ONLY</p>
+                            <h2 id="history-title">Recent calculations</h2>
+                        </div>
+                        <button class="text-button" id="clear-history" type="button">Clear</button>
+                    </div>
+                    <p id="history-empty" class="empty-state">Your recent results will appear here.</p>
+                    <ol id="history-list" class="history-list" aria-live="polite"></ol>
+                    <p class="storage-note">History and memory stay in this tab and disappear when it closes.</p>
+                </section>
+
+                <section class="panel about-panel" id="about" aria-labelledby="about-title">
+                    <p class="eyebrow">A LITTLE MORE TRANSPARENT</p>
+                    <h2 id="about-title">About Prism</h2>
+                    <p>Prism is a lightweight scientific calculator built for clarity and control. Calculations are validated by this site's PHP endpoint; no third-party AI, analytics, or external assets are used.</p>
+                    <ul class="privacy-list">
+                        <li><span aria-hidden="true">◇</span> No account or tracking cookies</li>
+                        <li><span aria-hidden="true">◇</span> History stays in this browser tab</li>
+                        <li><span aria-hidden="true">◇</span> Clear history or memory any time</li>
+                    </ul>
+                    <p class="privacy-caveat">Your submitted values are sent to this website's server to calculate a result. Avoid entering sensitive information.</p>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <span>PRISM <span class="brand-dot">/</span> BUILT FOR CLEAR THINKING</span>
+        <a href="https://vivaanfwd.github.io/About/" target="_blank" rel="noopener noreferrer">Made by VivaanFWD <span aria-hidden="true">↗</span></a>
+    </footer>
+</body>
 </html>
