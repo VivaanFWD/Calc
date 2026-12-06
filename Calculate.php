@@ -18,7 +18,7 @@ function formatNumber(float $value): string
         return '0';
     }
 
-    $formatted = json_encode($value, JSON_PRESERVE_ZERO_FRACTION);
+    $formatted = json_encode($value);
     if (!is_string($formatted)) {
         throw new RuntimeException('Could not format the finite calculation result.');
     }
